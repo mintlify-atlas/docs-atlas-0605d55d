@@ -1,0 +1,109 @@
+---
+title: "Session files: structure of Memory-Assisted Shaping persistence"
+sidebarTitle: "Session Files"
+description: "Memory-Assisted Shaping generates three session files during use. Learn their structure, location, and which ones should be excluded from source control."
+---
+
+During a shaping session, `notes.py` generates three files. These are session-specific and should not be committed as part of the clean source package.
+
+<Warning>
+  Do not include generated session files in the clean source package. Add the following entries to `.gitignore`:
+
+  ```text
+  session_meta.json
+  session_notes.jsonl
+  session_export.json
+  ```
+</Warning>
+
+## Default file locations
+
+By default, all files are written next to `notes.py`:
+
+```text
+memory-assisted-shaping/
+  notes.py
+  session_meta.json       ← generated
+  session_notes.jsonl     ← generated
+  session_export.json     ← generated (only after export command)
+```
+
+Use `--dir` to write session files to a different directory. See the [command reference](/python/commands#global-flag-dir) for details.
+
+---
+
+## session_meta.json
+
+Created by `init`. Holds session identity for the duration of the shaping session.
+
+```json
+{
+  "schema_version": "shaping-memory-session-meta.v0",
+  "session_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "created_at": "2024-01-15T10:00:00Z",
+  "log_file": "/path/to/session_notes.jsonl"
+}
+```
+
+<Note>
+  If `session_meta.json` already exists when `init` runs, it is validated — not overwritten. A missing or invalid `session_id` field raises an error and halts the command.
+</Note>
+
+---
+
+## session_notes.jsonl
+
+The append-only live log. Each line is a compact JSON record. Records are never rewritten or removed.
+
+```jsonl
+{"id":"n00001","ts":"2024-01-15T10:05:00Z","session_id":"a1b2...","seq":1,"type":"shape","text":"Idea is a behavioral protocol for ChatGPT Projects.","checksum":"a1b2c3d4"}
+{"id":"n00002","ts":"2024-01-15T10:10:00Z","session_id":"a1b2...","seq":2,"type":"gate","text":"Persistence model is deferred.","effect":"Do not finalize until resolved.","checksum":"e5f6g7h8"}
+```
+
+**Record fields**
+
+| Field | Description |
+|---|---|
+| `id` | Zero-padded note ID (e.g. `n00001`) |
+| `ts` | UTC timestamp in ISO 8601 format |
+| `session_id` | UUID sourced from `session_meta.json` |
+| `seq` | 1-based sequence number |
+| `type` | One of the eight allowed signal types |
+| `text` | The signal text |
+| `effect` | *(Optional)* Only present when provided via `--effect` |
+| `checksum` | First 16 hex characters of the SHA-256 of the record, computed before the `checksum` field is added |
+
+---
+
+## session_export.json
+
+Produced by the `export` command. Contains session metadata plus all records from the live log in a single JSON document.
+
+```json
+{
+  "schema_version": "shaping-memory-export.v0",
+  "exported_at": "2024-01-15T11:00:00Z",
+  "session": { "...session_meta fields..." },
+  "record_count": 5,
+  "records": [ "...all records from jsonl log..." ]
+}
+```
+
+<Note>
+  The export file is a derived view. `session_notes.jsonl` is the persistence source of truth. Do not treat `session_export.json` as canonical — re-run `export` to regenerate it if needed.
+</Note>
+
+---
+
+## Atomic writes
+
+`notes.py` uses atomic writes for JSON files: it writes to a `.tmp` file, flushes, calls `fsync`, then renames the temporary file into place. The JSONL log uses append plus `fsync` per record. This protects against file corruption from interrupted writes — a partial write to the temporary file will not replace the prior valid file.
+
+<CardGroup cols={2}>
+  <Card title="Command reference" icon="terminal" href="/python/commands">
+    Full reference for all five notes.py commands with flags, output shapes, and examples.
+  </Card>
+  <Card title="Back to Quickstart" icon="rocket" href="/quickstart">
+    Return to the quickstart guide.
+  </Card>
+</CardGroup>

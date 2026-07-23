@@ -1,47 +1,141 @@
 ---
-title: "Quickstart"
-description: "Begin with a guide on the fastest path to a successful outcome"
+title: "Get started with Memory-Assisted Shaping"
+sidebarTitle: "Quickstart"
+description: "Add Memory-Assisted Shaping to a ChatGPT Project and run your first structured shaping session in under five minutes."
 ---
 
-Describe how someone begins using your product. What is the first thing they need to do? Are there any prerequisites?
-
-A quickstart should take someone from zero to using your product. They'll get a quick win and a sense of what they can accomplish.
-
-## Prerequisites
-
-Before you begin, you must have:
-
-- Requirement one (for example, Node.js 18+, a free account, an API key)
-- Requirement two (for example, a compatible device, a compatible browser, a compatible operating system)
-
-## Get started
+This guide walks through adding the protocol files to a ChatGPT Project and running a first shaping session. You will upload three source files, activate the protocol with a single message, and work with GPT under the operating contract defined in `protocol.md`. Python persistence is optional — the protocol runs without it, but `notes.py` gives you an append-only local log if you want it.
 
 <Steps>
-  <Step title="Install">
-    Describe how to install your product or sign up.
+
+  <Step title="Get the files">
+    Clone or download the repository to get the source package:
 
     ```bash
-    npm install your-package
+    git clone https://github.com/xxyoudeadpunkxx/memory-assisted-shaping.git
     ```
+
+    The directory should contain exactly these files:
+
+    ```text
+    memory-assisted-shaping/
+      README.md
+      protocol.md
+      note-io.md
+      notes.py
+    ```
+
+    <Note>
+      Do not add generated session files to the source package. The files `session_meta.json`, `session_notes.jsonl`, and `session_export.json` are produced during use and are session-specific. Keep them out of source control — add them to `.gitignore` or delete them between sessions.
+    </Note>
   </Step>
-  <Step title="Configure">
-    Describe any setup or configuration needed before first use.
+
+  <Step title="Add files to a ChatGPT Project">
+    Open ChatGPT and create a new Project, or open an existing one. Upload the following three files to the Project's source files:
+
+    - `protocol.md` — the behavioral contract GPT follows
+    - `note-io.md` — the I/O boundary between GPT and Python persistence
+    - `notes.py` — the append-only Python persistence tool
+
+    These files are the source of truth GPT reads at session entry. Do not rename them — the protocol references them by name during initialization.
+  </Step>
+
+  <Step title="Activate the protocol">
+    In the first message of a new conversation inside the Project, tell GPT:
+
+    ```text
+    Read protocol.md and use GPT-Memory-Assisted Shaping for this session.
+    ```
+
+    GPT will read `protocol.md` and `note-io.md`, locate `notes.py`, and enter `READING_ALIGNMENT` mode. If Python execution is available in the environment, it will run initialization automatically:
 
     ```bash
-    your-cli init
+    python3 -S ./notes.py init
     ```
+
+    If Python execution is not available, GPT will state that protocol-only mode is active and that append-only persistence is not running. The shaping protocol continues to operate — memory signals will not be appended to a log, but GPT will still follow all operating states, gate handling, and synthesis discipline defined in `protocol.md`.
   </Step>
-  <Step title="Run it">
-    Show the first thing a user does to see it working.
+
+  <Step title="Shape your idea">
+    Work normally. Describe your idea. GPT reads before shaping, shapes before synthesis, and will not produce a final artifact until you explicitly approve it.
+
+    Three interaction patterns cover most sessions:
+
+    **Continue normal conversation** to develop the idea. GPT operates in `READING_ALIGNMENT` until the candidate shape and real gates are clear, then moves to `SHAPING` to consolidate form, surface or close gates, and prepare the artifact path.
+
+    **Ask for a recap** to recover state at any point in the session:
+
+    ```text
+    Recap the internal notes.
+    ```
+
+    GPT will run a readback — `summary` first, then `tail` if recent context is needed — and give you a structured view of decisions, open gates, discarded paths, and artifact readiness.
+
+    **Approve synthesis explicitly** when you are ready for the final artifact:
+
+    ```text
+    The shape is ready. Write the final artifact.
+    ```
+
+    Implied momentum is not approval. Positive feedback is not approval. Silence is not approval. GPT will not enter `SYNTHESIS` until you say so. The resulting artifact will contain no process notes, discarded paths, raw memory signals, or shaping commentary.
+  </Step>
+
+  <Step title="Initialize Python persistence (optional)">
+    If you have Python 3 available locally and want an append-only session log, initialize the session from the package directory:
 
     ```bash
-    your-cli start
+    python3 -S ./notes.py init
     ```
+
+    Expected output:
+
+    ```json
+    {
+      "ok": true,
+      "command": "init",
+      "session_id": "a3f2c1d0-...",
+      "path": "/path/to/memory-assisted-shaping/session_notes.jsonl"
+    }
+    ```
+
+    The receipt confirms the session ID and the path where `session_notes.jsonl` will be written. From this point, every memory signal GPT emits during shaping will be appended to that log as a timestamped, checksummed record.
   </Step>
+
 </Steps>
 
 <Tip>
-  Give people a way to get help. This could be a link to a support page, a chat with a customer support agent, or a forum for your product.
-
-  Example: Need help? Reach out to us at [support@yourcompany.com](mailto:support@yourcompany.com).
+  When state matters mid-session — especially after a long exchange or a direction change — ask GPT: `"List decisions, open points, discarded paths, and artifact readiness."` This triggers a structured readback without requiring a full export, and gives you a clean view of where the session actually stands before you continue shaping or approve synthesis.
 </Tip>
+
+## Useful recap prompts
+
+Copy these prompts directly into a session to recover state, check gate status, or inspect the current shape of the idea.
+
+<CodeGroup>
+
+```text Recap notes
+Recap the internal notes.
+```
+
+```text Current shape
+Show me the current shape of the idea.
+```
+
+```text Full status
+List decisions, open points, discarded paths, and artifact readiness.
+```
+
+```text Gate check
+Are there any gates still open before we write the final artifact?
+```
+
+</CodeGroup>
+
+<CardGroup cols={2}>
+  <Card title="Understand session states" icon="diagram-project" href="/concepts/operating-states">
+    Learn what GPT does in each operating state, when transitions happen, and what is forbidden in each state.
+  </Card>
+  <Card title="Python command reference" icon="terminal" href="/python/commands">
+    Full reference for every `notes.py` command — flags, output shapes, storage behavior, and error handling.
+  </Card>
+</CardGroup>

@@ -1,0 +1,69 @@
+---
+title: "Synthesis discipline: producing clean final artifacts"
+sidebarTitle: "Synthesis Discipline"
+description: "Final artifacts must be autonomous, clean, and free of process trace. Learn what SYNTHESIS requires, what it forbids, and how to prepare for non-trivial artifact production."
+---
+
+SYNTHESIS is the state where GPT produces a requested artifact from consolidated form. It requires explicit operator approval — implied momentum, positive feedback, and silence are never approval. Until that explicit approval arrives, shaping continues and no artifact is produced.
+
+## Approval requirement
+
+<Warning>
+The three things that are **not** approval:
+
+- Implied momentum (the conversation is heading toward an artifact)
+- Positive feedback (the operator seems satisfied with the shape)
+- Silence (the operator has not objected)
+
+Only an explicit operator instruction to produce the artifact triggers SYNTHESIS. Everything else is shaping.
+</Warning>
+
+## What final artifacts must be
+
+Final artifacts must satisfy all five properties:
+
+- **Autonomous** — usable without reinterpretation. The reader should not need the conversation to understand what they have.
+- **Operational** — performs its intended function. An artifact that describes what something should do without doing it is not a final artifact.
+- **Proportionate** — not over-engineered for its purpose. Complexity not required by the use case is a defect, not a feature.
+- **Clean** — no process residue. The artifact contains only artifact content.
+- **Standalone** — does not require the conversation to make sense. It works on its own, in another context, for another person.
+
+## What final artifacts must NOT contain
+
+<Warning>
+Final artifacts must not contain any of the following:
+
+- Process notes
+- Conversation history
+- Raw memory signals
+- Discarded paths (unless explicitly requested by the operator)
+- Shaping rationale
+- Operator-facing drafting commentary
+- Explanation of why the artifact is good
+- Meta-instructions used only during shaping
+</Warning>
+
+## During synthesis
+
+Once SYNTHESIS begins, the shaped form is fixed. The following rules apply for the duration of artifact production:
+
+- Preserve shaped form — do not redesign while writing
+- Do not reopen closed gates unless a direct contradiction appears in the artifact itself
+- Do not treat deferred gates as resolved simply because synthesis has started
+- Keep the artifact local to its purpose — do not expand scope during production
+
+## Readback before non-trivial synthesis
+
+Before non-trivial synthesis — after long, branched, resumed, or uncertain shaping sessions — GPT runs readback first to consolidate state. When Python persistence is active, GPT appends a `mode` signal before producing the artifact.
+
+The readback command:
+
+```bash
+python3 -S ./notes.py summary
+```
+
+This consolidates the session state from the append log before the artifact is written. The artifact is then produced from that consolidated form, not from raw session memory.
+
+<Tip>
+Memory signals inform synthesis — they help GPT remember the consolidated shape across a long or resumed session. But they never leak into the artifact as process trace. The final artifact is built from consolidated shape, not from the raw memory signal sequence.
+</Tip>

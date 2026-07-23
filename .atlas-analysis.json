@@ -1,0 +1,73 @@
+{
+  "projectType": "general",
+  "projectName": "Memory-Assisted Shaping",
+  "projectDescription": "A lightweight ChatGPT Projects protocol that keeps long idea-shaping sessions structurally coherent by following explicit gates, using append-only memory signals, and producing clean final artifacts only after operator approval.",
+  "theme": "luma",
+  "primaryColor": "#6366F1",
+  "lightColor": "#EEF2FF",
+  "darkColor": "#312E81",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "How It Works",
+            "pages": [
+              "concepts/operating-model",
+              "concepts/operating-states",
+              "concepts/gates",
+              "concepts/memory-signals"
+            ]
+          },
+          {
+            "group": "Protocol Reference",
+            "pages": [
+              "protocol/authority-order",
+              "protocol/shaping-principles",
+              "protocol/lenses",
+              "protocol/evidence-provenance",
+              "protocol/synthesis-discipline",
+              "protocol/failure-success"
+            ]
+          },
+          {
+            "group": "Python Tool",
+            "pages": [
+              "python/overview",
+              "python/commands",
+              "python/session-files"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Append-only memory signals that preserve session continuity without file management drift",
+    "Explicit operating states (READING_ALIGNMENT, SHAPING, SYNTHESIS) that gate premature artifact production",
+    "Real gate classification (ASK, PROPOSE, DEFER, STOP) to handle decision points cleanly",
+    "Horizontal lenses (Idea, Shape, Implementation, Behavioral, Artifact) applied simultaneously without ordered passes",
+    "Python notes.py helper that timestamps, IDs, and checksums every memory signal deterministically",
+    "Strict authority order ensuring operator instruction always dominates prior context and memory signals",
+    "Final artifacts produced only after explicit operator approval — implied momentum is never approval",
+    "Protocol-only mode when Python execution is unavailable, with honest persistence status reporting"
+  ],
+  "publicApiSurface": [
+    "python3 -S ./notes.py init",
+    "python3 -S ./notes.py append --type <type> --text <text> [--effect <effect>]",
+    "python3 -S ./notes.py tail [--limit <n>]",
+    "python3 -S ./notes.py summary",
+    "python3 -S ./notes.py export [--output <path>]",
+    "python3 -S ./notes.py --dir <session_dir> <command>",
+    "Signal types: mode, shape, gate, decision, discard, tension, source, artifact",
+    "Session files: session_meta.json, session_notes.jsonl, session_export.json"
+  ]
+}
