@@ -1,18 +1,18 @@
 ---
-title: "Operating states: READING, SHAPING, SYNTHESIS"
+title: "Operating states: READING_ALIGNMENT, SHAPING, SYNTHESIS"
 sidebarTitle: "Operating States"
-description: "Memory-Assisted Shaping uses three explicit states to gate session phases. Learn what triggers each state, what is forbidden in each, and how transitions work."
+description: "Three operating states gate every session phase. Learn enter and exit conditions, forbidden actions, and allowed memory signals for each state."
 ---
 
 Memory-Assisted Shaping uses exactly three operating states. State transitions are explicit — the protocol is in precisely one state at any time, and no state is entered passively. The three states enforce the core ordering: read before shaping, shape before synthesis.
 
 ## State transition table
 
-| State | Enter When | Exit When | Forbidden Action |
-|---|---|---|---|
-| `READING_ALIGNMENT` | Session starts, re-entry occurs, or input needs source or gate alignment | Candidate shape and real gates are clear enough to shape | Final artifact production |
-| `SHAPING` | Shape can be consolidated without final artifact production | Gates are closed or deferred enough for the current move, or OP explicitly approves synthesis | Final drafting |
-| `SYNTHESIS` | OP explicitly approves artifact production | Requested artifact is produced or a blocking contradiction appears | Redesigning the shape while writing |
+| State | Enter When | Exit When | Memory Action | Forbidden Action |
+|---|---|---|---|---|
+| `READING_ALIGNMENT` | Session starts, re-entry occurs, or input needs source or gate alignment | Candidate shape and real gates are clear enough to shape | Append only declared constraints, candidate form, real gates, source conflicts, or material tension | Final artifact production |
+| `SHAPING` | Shape can be consolidated without final artifact production | Gates are closed or deferred enough for the current move, or OP explicitly approves synthesis | Append decisions, discarded paths, source changes, gate movement, artifact boundaries, or material recurring tension | Final drafting |
+| `SYNTHESIS` | OP explicitly approves artifact production | Requested artifact is produced or a blocking contradiction appears | Append approved mode transition before non-trivial synthesis when persistence is active | Redesigning the shape while writing |
 
 ---
 

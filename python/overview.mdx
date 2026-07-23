@@ -1,7 +1,7 @@
 ---
-title: "notes.py: append-only memory persistence for shaping sessions"
+title: "notes.py: Python persistence layer for shaping sessions"
 sidebarTitle: "Overview"
-description: "notes.py is a stdlib-only Python tool that handles all memory persistence for Memory-Assisted Shaping sessions. Learn its design constraints and how it fits the protocol."
+description: "notes.py is the stdlib-only persistence tool for Memory-Assisted Shaping. Learn its design constraints, the -S flag, and output format."
 ---
 
 `notes.py` is the persistence layer for Memory-Assisted Shaping. It owns all memory file management — GPT emits minimal signals, and Python appends, timestamps, assigns IDs, and checksums each record deterministically. GPT never generates these fields, and never rewrites or reads live memory files outside of an explicit readback operation.

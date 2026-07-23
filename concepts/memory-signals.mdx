@@ -1,7 +1,7 @@
 ---
 title: "Memory signals: append-only continuity for shaping sessions"
 sidebarTitle: "Memory Signals"
-description: "Memory signals are minimal append-only records that preserve continuity in long shaping sessions. Learn when to emit them, which types exist, and how they flow to Python."
+description: "Minimal append-only records that preserve shaping continuity. Learn the 8 valid signal types, strong triggers, and how they flow from GPT to Python."
 ---
 
 Memory signals are not notes, summaries, or working documents. They are minimal operational records emitted only when omitting them would lose critical continuity in the session. A memory signal is a `python3 -S ./notes.py append` command — not a bullet written in chat, not a promise to remember, and not a running log of everything that happened.

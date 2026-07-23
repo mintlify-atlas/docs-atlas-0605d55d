@@ -1,7 +1,7 @@
 ---
 title: "Memory-Assisted Shaping: Coherent long idea sessions"
 sidebarTitle: "Introduction"
-description: "Memory-Assisted Shaping is a ChatGPT Projects protocol that prevents session drift using explicit gates, append-only memory signals, and operator-controlled synthesis."
+description: "A ChatGPT Projects protocol that prevents session drift using explicit operating states, minimal memory signals, and operator-controlled synthesis."
 ---
 
 Memory-Assisted Shaping is a behavioral protocol for ChatGPT Projects that keeps one idea structurally coherent across a long conversation. It gives GPT a small, well-defined continuity layer — explicit operating states, minimal memory signals, and a strict separation between shaping and final artifact production — so that a complex idea can be worked through without the conversation collapsing into noise or the final output carrying process residue.
@@ -43,9 +43,35 @@ The package contains four files. Three are part of the source you add to a ChatG
 |---|---|
 | `protocol.md` | The behavioral contract GPT follows. Defines the three operating states, authority order, gate handling, memory signal rules, shaping principles, synthesis discipline, and failure conditions. GPT reads this at session entry. |
 | `note-io.md` | The I/O boundary between GPT and Python persistence. Defines the live write model, allowed signal types, receipt shape, readback conditions, and command set. GPT follows this contract when deciding whether and how to emit a memory signal. |
-| `notes.py` | The append-only Python persistence tool. Accepts `init`, `append`, `tail`, `summary`, and `export` commands. Run with `python3 -S`. Writes `session_meta.json` and `session_notes.jsonl` to the package directory by default. |
+| `notes.py` | The append-only Python persistence tool. Accepts `init`, `append`, `tail`, `summary`, and `export` commands. Run with `python3 -S`. Writes `session_meta.json` and `session_notes.jsonl` to the package directory by default. Pass `--dir <path>` to override the storage location. |
 
 **Generated session files** — `session_meta.json`, `session_notes.jsonl`, and `session_export.json` — are produced during use. They are session-specific and should **not** be committed as part of the clean source package. Add them to `.gitignore` or keep them out of the repository entirely.
+
+## Signal types
+
+GPT may emit a memory signal only when omitting it would cause a real continuity loss. Eight signal types are valid; no others are accepted by `notes.py`:
+
+| Type | Used when |
+|---|---|
+| `mode` | An approved operating state transition occurs — for example, entering `SYNTHESIS`. |
+| `shape` | The candidate form of the idea moves in a new direction. |
+| `gate` | A real gate is opened, deferred, or closed. |
+| `decision` | An operator-confirmed decision is made. |
+| `discard` | A path is explicitly ruled out and likely to return. |
+| `tension` | A material conflict between active lenses is likely to recur and affect later shaping. |
+| `source` | The source of truth for the idea changes. |
+| `artifact` | An artifact boundary is established or updated. |
+
+## Gate strategies
+
+When GPT identifies a real gate — a decision that, left unresolved, would make the final artifact wrong, unusable, or structurally misleading — it classifies the gate before acting. Four strategies are defined in `protocol.md`:
+
+| Strategy | When it applies |
+|---|---|
+| `ASK` | Choosing would change operator intent, scope, authority, or a non-reversible direction. GPT asks a closed or bounded question. |
+| `PROPOSE` | One option is cheaper, simpler, safer, and reversible. GPT states the default and the reason, then continues. |
+| `DEFER` | The gate is real but not yet material to the current state. GPT marks it deferred and continues; a deferred gate is never treated as closed. |
+| `STOP` | Continuing would make the artifact wrong, unusable, or structurally misleading. GPT stops and surfaces only the blocking gate. |
 
 <CardGroup cols={2}>
   <Card title="Get started in minutes" icon="rocket" href="/quickstart">
